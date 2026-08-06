@@ -1,0 +1,97 @@
+# ══════════════════════════════════════════════════════════════
+# Apex Trading Engine — Master Configuration
+# Integrated research: Moreira (vol scaling), Moskowitz (TSMOM),
+# Shu (Jump model), Daniel (crash protection), Bollerslev (GARCH)
+# ══════════════════════════════════════════════════════════════
+
+market:
+  primary: "ETHUSDT"        # Crypto — 24/7 trading
+  secondary: "BTCUSDT"
+  timeframe: "4h"           # 4-hour candles
+  leverage: 2.0             # 2x max
+  min_equity: 10.0          # $10 min to trade
+
+tsmom:
+  # Time Series Momentum — Moskowitz, Ooi, Pedersen (2012)
+  # CORRECTED: 720 bars on 4h candles = ~120 days = ~4 months
+  # A genuine 12-month lookback on 4h would be ~2190 bars (365*6)
+  lookback_bars: 720        # ~4 months of 4h bars (NOT 12mo — corrected)
+  smoothing: 3              # EMA smoothing of signal
+  long_threshold: 0.0       # Return > 0 → LONG
+  short_threshold: 0.0      # Return < 0 → SHORT ← NEW: goes both ways
+  hold_bars: 6              # ~1 day minimum hold (6 x 4h)
+
+volatility_scaling:
+  # Volatility Managed Portfolios — Moreira & Muir (2019)
+  enabled: true
+  target_annual_vol: 0.15   # 15% target annualized vol
+  vol_estimator: "garch"    # "garch" or "rolling"
+  rolling_window: 60        # 60 periods for rolling estimate
+  min_scale: 0.25           # Never go below 25% allocation
+  max_scale: 3.0            # Never above 300% (3x with leverage)
+
+garch:
+  # GARCH(1,1) — Bollerslev (1986)
+  enabled: true
+  p: 1
+  q: 1
+  forecast_horizon: 1       # Next period volatility
+  min_vol: 0.005            # Min vol floor (0.5%)
+
+regime_detection:
+  # Ensemble of models for regime classification
+  method: "consensus"       # "hmm", "jump", or "consensus" (2/3 majority)
+  n_regimes: 2              # 2 = BULL/BEAR, 3 = adds NEUTRAL
+  retrain_interval_bars: 504  # Retrain every ~84 days
+  jump_penalty: 50          # λ parameter (higher = fewer regime changes)
+
+  hmm:
+    n_candidates: [2, 3]
+    n_init: 10
+    covariance_type: "full"
+    min_train_bars: 504
+
+  jump_model:
+    enabled: false          # Requires additional solver library
+    lambda: 50
+    K: 2                    # Number of clusters/states
+
+crash_protection:
+  # Momentum Crashes — Daniel & Moskowitz (2016)
+  enabled: true
+  vol_spike_multiplier: 2.0   # If vol > 2x recent median → crash mode
+  crash_lookback: 50          # Recent vol lookback
+  crash_position_cut: 0.5    # Cut position size by 50% in crash mode
+  recovery_bars: 24           # Wait 24 bars after vol drops before re-entering
+
+execution:
+  # Market microstructure — minimize slippage
+  max_slippage_pct: 0.002    # 0.2% max slippage
+  order_type: "LIMIT"        # LIMIT orders by default
+  limit_offset_bps: 5        # 5 basis points away from mid
+  cancel_after_sec: 30       # Cancel unfilled limit orders after 30s
+  use_twap: false            # TWAP execution for large orders
+
+risk:
+  max_risk_per_trade: 0.02   # 2% of equity
+  max_position_pct: 0.50     # 50% max per position
+  max_concurrent: 3          # Max 3 positions
+  max_leverage: 3.0          # Never exceed 3x
+  daily_loss_limit: 0.08     # Stop if down 8% in a day
+  peak_drawdown_limit: 0.15  # Stop if down 15% from peak
+  stop_loss_atr_multiple: 2.0 # Stop at 2x ATR from entry
+
+notifications:
+  telegram:
+    enabled: true
+    bot_token: ""            # Set in .env
+    chat_id: ""              # Set in .env
+  log_trades: true
+  log_pnl_daily: true
+
+deployment:
+  vps_host: "13.60.171.157"
+  vps_user: "ubuntu"
+  auto_restart: true         # PM2 manages this
+  health_check_interval: 300 # Check every 5 minutes
+  max_restarts: 10           # Max 10 restarts before alert
