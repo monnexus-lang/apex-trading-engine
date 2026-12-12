@@ -83,15 +83,15 @@ risk:
 
 notifications:
   telegram:
-    enabled: true
+    enabled: false  # Enable locally once TELEGRAM_BOT_TOKEN is set
     bot_token: ""            # Set in .env
     chat_id: ""              # Set in .env
   log_trades: true
   log_pnl_daily: true
 
 deployment:
-  vps_host: "13.60.171.157"
-  vps_user: "ubuntu"
+  vps_host: ""  # Set locally; do not commit server addresses
+  vps_user: ""  # Set locally; do not commit server usernames
   auto_restart: true         # PM2 manages this
   health_check_interval: 300 # Check every 5 minutes
   max_restarts: 10           # Max 10 restarts before alert

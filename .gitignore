@@ -41,3 +41,8 @@ docker-compose.override.yml
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Added during public-repo clean-up
+config/settings.local.yaml
+*.local.yaml
+logs/

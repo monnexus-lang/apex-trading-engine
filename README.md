@@ -1,5 +1,8 @@
 # Apex Trading Engine — Multi-Expert AI Trading System
 
+> **Status:** experimental research prototype. Paper/testnet first; not
+> financial advice.
+
 A multi-agent AI trading system that orchestrates 15 specialist agents — each with a specific domain expertise — to make automated trading decisions through ensemble consensus.
 
 ## How It Works
@@ -54,7 +57,7 @@ TRADE: Approved ↔ Blocked (with full audit trail)
 This project implements peer-reviewed quantitative finance research:
 
 - **Moskowitz, Ooi, Pedersen (2012)** — Time Series Momentum across 58 assets
-- **Moreira & Muir (2019)** — Volatility Managed Portfolios (+4.9% alpha)
+- **Moreira & Muir (2019)** — Volatility-Managed Portfolios
 - **Bollerslev (1986)** — GARCH(1,1) volatility forecasting
 - **Daniel & Moskowitz (2016)** — Momentum crash protection
 - **Shu, Yu, Mulvey (2024)** — Statistical Jump Models for regime detection
@@ -74,7 +77,6 @@ python main.py --dashboard
 apex-trading-engine/
 ├── core/              # Chief quant, ML signals, feature engineering
 ├── strategies/        # MA crossover, best strategy selection
-├── papers/            # Downloaded academic papers
 ├── main.py            # Entry point
 ├── main_simple.py     # Simplified runner
 └── AI_BLUEPRINTS.md   # Full 15-agent specification
@@ -82,11 +84,14 @@ apex-trading-engine/
 
 ## Disclaimer
 
-Research and educational project. Trading involves real risk. Backtests do not guarantee future performance.
+**Not financial advice.** Research and educational project only. Trading,
+especially leveraged trading, involves real risk and can lose some or all of
+your money. Backtests are hypothetical, can overfit, and do not guarantee
+future performance. Use backtesting and paper/testnet trading first, and never
+commit real API keys, bot tokens or server details — use environment
+variables or a local, git-ignored `.env` file. Any credential that has been
+committed publicly should be revoked and rotated.
 
-## Author
-
-**Moses Jajjari** — [github.com/monnexus-lang](https://github.com/monnexus-lang)
 
 ## License
 
